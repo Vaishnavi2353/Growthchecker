@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Growth Checker – Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dashboard-page">
+
+  <!-- Top navigation bar -->
+  <nav class="navbar">
+    <span class="nav-logo">📈 Growth Checker</span>
+    <div class="nav-right">
+      <span id="welcomeUser" class="nav-user">Hello, User!</span>
+      <button class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <!-- Stats bar -->
+  <div class="stats-bar">
+    <div class="stat-chip">
+      <span class="stat-icon">🗂️</span>
+      <div>
+        <div class="stat-value" id="statTotal">0</div>
+        <div class="stat-label">Total Stages</div>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-chip">
+      <span class="stat-icon">📎</span>
+      <div>
+        <div class="stat-value" id="statFiles">0</div>
+        <div class="stat-label">Files Attached</div>
+      </div>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-chip">
+      <span class="stat-icon">🕐</span>
+      <div>
+        <div class="stat-value" id="statLastUpdated">—</div>
+        <div class="stat-label">Last Updated</div>
+      </div>
+    </div>
+    <div class="stats-export-wrap">
+      <button class="btn-export" onclick="exportTimeline()">⬇ Export</button>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="dashboard-container">
+
+    <!-- RIGHT SIDE: Timeline -->
+    <div class="timeline-card">
+      <div class="timeline-header">
+        <div>
+          <h2>🗂️ Project Timeline</h2>
+          <p class="timeline-sub">Your journey, stage by stage</p>
+        </div>
+        <!-- Search bar -->
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchBar" class="search-input" placeholder="Search stages..." oninput="filterStages()" />
+        </div>
+      </div>
+
+      <p id="loadingMsg" class="loading-text">Loading stages...</p>
+
+      <div id="timelineList" class="timeline-list"></div>
+    </div>
+
+  </div>
+
+  <!-- Floating Add Button -->
+  <button class="fab" onclick="openAddModal()" title="Add new stage">＋</button>
+
+  <!-- ADD STAGE MODAL -->
+  <div id="addModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>➕ Add New Stage</h3>
+        <button class="modal-close" onclick="closeAddModal()">✕</button>
+      </div>
+
+      <div class="input-group">
+        <label>Stage Description</label>
+        <textarea id="stageDesc" rows="3" placeholder="What happened in this stage?"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Date</label>
+        <input type="date" id="stageDate" />
+      </div>
+
+      <div class="input-group">
+        <label>Upload File <span class="label-optional">(optional)</span></label>
+        <div class="file-drop-zone" id="fileDropZone">
+          <span class="file-drop-icon">📁</span>
+          <span class="file-drop-text">Click to choose a file</span>
+          <input type="file" id="stageFile" onchange="handleFileSelect(this)" />
+        </div>
+        <div id="filePreviewName" class="file-chosen-name"></div>
+      </div>
+
+      <p class="status-msg" id="formStatus"></p>
+
+      <div class="modal-btns">
+        <button class="btn-primary btn-auth" onclick="addStage()">Add Stage <span class="btn-arrow">→</span></button>
+        <button class="btn-cancel" onclick="closeAddModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- EDIT MODAL -->
+  <div id="editModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>✏️ Edit Stage</h3>
+        <button class="modal-close" onclick="closeModal()">✕</button>
+      </div>
+
+      <div class="input-group">
+        <label>Description</label>
+        <textarea id="editDesc" rows="3"></textarea>
+      </div>
+
+      <div class="input-group">
+        <label>Date</label>
+        <input type="date" id="editDate" />
+      </div>
+
+      <p class="status-msg" id="editStatus"></p>
+
+      <div class="modal-btns">
+        <button class="btn-primary btn-auth" onclick="saveEdit()">Save Changes <span class="btn-arrow">→</span></button>
+        <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="dashboard.js"></script>
+  <script>
+    // Extra UI helpers that don't touch backend logic
+
+    var allStagesCache = [];
+
+    // Override showStages to also update stats and cache
+    var _originalShowStages = showStages;
+    showStages = function(stages) {
+      allStagesCache = stages;
+      updateStats(stages);
+      _originalShowStages(stages);
+    };
+
+    function updateStats(stages) {
+      document.getElementById('statTotal').textContent = stages.length;
+      var filesCount = stages.filter(function(s){ return s.file; }).length;
+      document.getElementById('statFiles').textContent = filesCount;
+
+      if (stages.length > 0) {
+        var sorted = stages.slice().sort(function(a,b){
+          return new Date(b.date) - new Date(a.date);
+        });
+        var d = new Date(sorted[0].date);
+        document.getElementById('statLastUpdated').textContent = d.toLocaleDateString('en-US', {month:'short', day:'numeric'});
+      } else {
+        document.getElementById('statLastUpdated').textContent = '—';
+      }
+    }
+
+    function filterStages() {
+      var q = document.getElementById('searchBar').value.toLowerCase();
+      var filtered = allStagesCache.filter(function(s){
+        return s.description.toLowerCase().includes(q);
+      });
+      // Use original to avoid re-updating stats on filtered view
+      _originalShowStages(filtered);
+    }
+
+    function openAddModal() {
+      document.getElementById('addModal').style.display = 'flex';
+    }
+
+    function closeAddModal() {
+      document.getElementById('addModal').style.display = 'none';
+      document.getElementById('formStatus').textContent = '';
+    }
+
+    function handleFileSelect(input) {
+      var name = input.files[0] ? input.files[0].name : '';
+      var preview = document.getElementById('filePreviewName');
+      var dropText = document.querySelector('.file-drop-text');
+      if (name) {
+        preview.textContent = '📎 ' + name;
+        preview.style.display = 'block';
+        if (dropText) dropText.textContent = 'File selected ✓';
+      } else {
+        preview.textContent = '';
+        preview.style.display = 'none';
+        if (dropText) dropText.textContent = 'Click to choose a file';
+      }
+    }
+
+    function resetAddForm() {
+      var preview = document.getElementById('filePreviewName');
+      preview.style.display = 'none';
+      preview.textContent = '';
+      var dropText = document.querySelector('.file-drop-text');
+      if (dropText) dropText.textContent = 'Click to choose a file';
+    }
+  </script>
+</body>
+</html>

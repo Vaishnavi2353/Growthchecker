@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Growth Checker – Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cal+Sans&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-page">
+
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="bg-orb orb-3"></div>
+
+  <div class="auth-box">
+
+    <div class="auth-brand">
+      <span class="auth-brand-icon">📈</span>
+      <h2 class="auth-title">Growth Checker</h2>
+    </div>
+
+    <div class="toggle-btns">
+      <button id="showLogin" class="toggle-btn active" onclick="showForm('login')">Login</button>
+      <button id="showSignup" class="toggle-btn" onclick="showForm('signup')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="loginForm" class="form-section">
+      <p class="form-subheading">Welcome back 👋</p>
+
+      <div class="input-group">
+        <label>Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="loginEmail" placeholder="you@example.com" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="loginPassword" placeholder="Enter password" />
+        </div>
+      </div>
+
+      <p class="error-msg" id="loginError"></p>
+
+      <button class="btn-primary full-width btn-auth" onclick="handleLogin()">
+        Login <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+    <!-- SIGNUP FORM -->
+    <div id="signupForm" class="form-section" style="display:none;">
+      <p class="form-subheading">Create your account ✨</p>
+
+      <div class="input-group">
+        <label>Name</label>
+        <div class="input-wrap">
+          <span class="input-icon">👤</span>
+          <input type="text" id="signupName" placeholder="Your full name" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Email</label>
+        <div class="input-wrap">
+          <span class="input-icon">✉️</span>
+          <input type="email" id="signupEmail" placeholder="you@example.com" />
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Password</label>
+        <div class="input-wrap">
+          <span class="input-icon">🔒</span>
+          <input type="password" id="signupPassword" placeholder="Min. 6 characters" />
+        </div>
+      </div>
+
+      <p class="error-msg" id="signupError"></p>
+
+      <button class="btn-primary full-width btn-auth" onclick="handleSignup()">
+        Create Account <span class="btn-arrow">→</span>
+      </button>
+    </div>
+
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>
